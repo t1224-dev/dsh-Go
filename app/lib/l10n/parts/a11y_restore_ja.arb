@@ -1,0 +1,18 @@
+{
+  "a11yRestoreTitle": "ユーザー補助を自動復元",
+  "searchKwA11yRestore": "ユーザー補助,アクセシビリティ,復元,再接続,自動復元,権限,許可,ADB,Shizuku,Sui,root",
+  "a11yRestoreNeedsGrant": "権限の許可が必要",
+  "a11yRestoreNotice": "許可すると、システム設定でユーザー補助がオフにされても自動でオンに戻ります。スマホ操作を停止するには、DSH Go 内でオフにしてください。",
+  "a11yRestoreForceStop": "強制停止された場合は、DSH Go を再度開くとサービスが復元されます。",
+  "a11yRestoreGrant": "許可して有効にする",
+  "a11yRestoreGrantShizuku": "Shizuku で許可",
+  "a11yRestoreGrantShizukuPermission": "Shizuku を許可してから付与",
+  "a11yRestoreGrantAdb": "セルフ ADB で許可",
+  "a11yRestoreRootNote": "許可済みの root 接続を使用し、この権限のみを付与します。",
+  "a11yRestoreSetup": "Shizuku またはワイヤレス デバッグを設定",
+  "a11yRestoreWaiting": "Shizuku でリクエストを許可してください",
+  "a11yRestoreWaitingSui": "Sui でリクエストを許可してください",
+  "a11yRestoreComputer": "またはパソコンに接続して1回実行してください：",
+  "a11yRestoreCopy": "コマンドをコピー",
+  "a11yRestoreCopied": "コマンドをコピーしました"
+}
