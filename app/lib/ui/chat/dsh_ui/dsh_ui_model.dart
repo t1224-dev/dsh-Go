@@ -1270,7 +1270,7 @@ String formatDshUiNumber(double value) {
   return _group(fixed);
 }
 
-/// 紧凑的刻度：一万以上用「万」，一亿以上用「亿」。
+/// 紧凑的刻度：一万以上用「万」，一亿以上用「亿」。Both zh and ja use myriad (万/億) units via appL10n.
 String formatDshUiCompact(double value) {
   if (!value.isFinite) return '—';
   final abs = value.abs();

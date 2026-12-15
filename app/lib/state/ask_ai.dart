@@ -141,7 +141,8 @@ Future<ComposeRequest> askAiQuestionRequest(
     case GuideRoute.attachment:
       final String page;
       try {
-        page = await read(guidePageAsset(guidePage, english: english ?? AppLocale.isEnglish));
+        // Guide assets only ship in zh and en; non-Chinese locales (including ja) fall back to English.
+        page = await read(guidePageAsset(guidePage, english: english ?? !AppLocale.isChinese));
       } catch (_) {
         return fallback;
       }

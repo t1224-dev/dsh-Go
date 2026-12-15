@@ -119,7 +119,8 @@ class ThemeLocalizedText {
   final String? zh;
   final String? en;
 
-  String? resolve(String? languageCode) => languageCode == 'en' ? (en ?? zh) : (zh ?? en);
+  /// Theme packs carry zh/en metadata; non-Chinese locales (including ja) fall back to English.
+  String? resolve(String? languageCode) => languageCode == 'zh' ? (zh ?? en) : (en ?? zh);
 
   static ThemeLocalizedText? parse(Object? raw, String path, int maxRunes) {
     if (raw == null) return null;
@@ -1606,7 +1607,7 @@ class ThemePack {
   String get publicId => folderPath != null ? publicThemeIdFor(id) : id;
 
   String displayName([String? languageCode]) {
-    if (languageCode == 'en' && titleEn != null && titleEn!.trim().isNotEmpty) {
+    if (languageCode != null && languageCode != 'zh' && titleEn != null && titleEn!.trim().isNotEmpty) {
       return titleEn!.trim();
     }
     if (languageCode == 'zh' && titleZh != null && titleZh!.trim().isNotEmpty) {

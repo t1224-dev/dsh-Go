@@ -288,7 +288,8 @@ class _Option extends ConsumerWidget {
     final dark = theme.brightness == Brightness.dark;
     final duration = AppMotion.of(context, AppMotion.quick);
     final pack = id == noPetId ? null : ref.watch(petPackProvider(id)).value;
-    final name = AppLocale.isEnglish ? petNames[id] ?? pack?.name ?? id : pack?.name ?? petNames[id] ?? id;
+    // Bundled pack.name is Chinese; non-Chinese locales (en, ja) prefer localized petNames from appL10n.
+    final name = !AppLocale.isChinese ? petNames[id] ?? pack?.name ?? id : pack?.name ?? petNames[id] ?? id;
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
