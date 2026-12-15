@@ -34,7 +34,11 @@ enum ThemeImageSlot {
 
 const _fontExtensions = ['.ttf', '.otf'];
 
-String _t(String zh, String en) => AppLocale.isEnglish ? en : zh;
+String _t(String zh, String en, [String? ja]) => switch (AppLocale.current.languageCode) {
+  'zh' => zh,
+  'ja' => ja ?? en,
+  _ => en,
+};
 
 Future<({String name, Uint8List bytes})?> _pickBounded(List<String> extensions, int maxBytes) async {
   final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: extensions);
@@ -158,7 +162,11 @@ class ThemeStudioController extends ChangeNotifier {
     // A new theme is the user's own: the template's titles, tags and attribution stay behind.
     return ThemePack(
       id: id,
-      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : '${base.name} · 自定义',
+      name: switch (AppLocale.current.languageCode) {
+        'zh' => '${base.name} · 自定义',
+        'ja' => '${base.displayName('ja')} · カスタム',
+        _ => '${base.displayName('en')} · Custom',
+      },
       description: base.description,
       palette: base.palette,
       surfaces: base.surfaces,
@@ -531,9 +539,9 @@ class ThemeStudioController extends ChangeNotifier {
       final picked = await _pickBounded(const ['png', 'webp', 'gif'], themeImageByteCap);
       if (picked != null) useImage(slot, picked.bytes);
     } on ThemeImportException catch (e) {
-      fail(themeImportProblemText(e, english: AppLocale.isEnglish));
+      fail(themeImportProblemText(e));
     } on Object {
-      fail(_t('读取图片失败。', 'Could not read the image.'));
+      fail(_t('读取图片失败。', 'Could not read the image.', '画像を読み込めませんでした。'));
     }
   }
 
@@ -541,7 +549,7 @@ class ThemeStudioController extends ChangeNotifier {
   void useImage(ThemeImageSlot slot, Uint8List bytes) {
     // The stored name takes the type the bytes really are, whatever the picked file was called.
     final extension = themeImageExtensions.where((e) => themeImageHeaderMatches('x$e', bytes)).firstOrNull;
-    if (extension == null) return fail(_t('这不是 PNG、WebP 或 GIF 图片。', 'Not a PNG, WebP or GIF image.'));
+    if (extension == null) return fail(_t('这不是 PNG、WebP 或 GIF 图片。', 'Not a PNG, WebP or GIF image.', 'PNG・WebP・GIF 画像ではありません。'));
     final name = '${slot.stem}$extension';
     try {
       ThemePackValidator.validateParts(
@@ -553,7 +561,7 @@ class ThemeStudioController extends ChangeNotifier {
         {name: bytes},
       );
     } on ThemeValidationException catch (e) {
-      return fail(_t('这张图片没通过检查（${e.code}）。', 'This image did not pass the check (${e.code}).'));
+      return fail(_t('这张图片没通过检查（${e.code}）。', 'This image did not pass the check (${e.code}).', '画像がチェックを通りませんでした（${e.code}）。'));
     }
     _pushUndo();
     assets[name] = bytes;
@@ -588,15 +596,15 @@ class ThemeStudioController extends ChangeNotifier {
       final picked = await _pickBounded(const ['ttf', 'otf'], themeFontByteCap);
       if (picked != null) await useFont(role, picked.name, picked.bytes);
     } on ThemeImportException catch (e) {
-      fail(themeImportProblemText(e, english: AppLocale.isEnglish));
+      fail(themeImportProblemText(e));
     } on Object {
-      fail(_t('读取字体失败。', 'Could not read the font.'));
+      fail(_t('读取字体失败。', 'Could not read the font.', 'フォントを読み込めませんでした。'));
     }
   }
 
   /// Makes [bytes], picked as the file [pickedName], the font of [role].
   Future<void> useFont(ThemeFontRole role, String pickedName, Uint8List bytes) async {
-    if (!isValidThemeFontBytes(bytes)) return fail(_t('这不是有效的 TTF/OTF 字体。', 'Not a valid TTF/OTF font.'));
+    if (!isValidThemeFontBytes(bytes)) return fail(_t('这不是有效的 TTF/OTF 字体。', 'Not a valid TTF/OTF font.', '有効な TTF/OTF フォントではありません。'));
     final extension = String.fromCharCodes(bytes.sublist(0, 4)) == 'OTTO' ? '.otf' : '.ttf';
     final stem = pickedName
         .replaceFirst(RegExp(r'\.[^.]*$'), '')

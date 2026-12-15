@@ -1,0 +1,9 @@
+{
+  "viewFullOpen": "全画面表示",
+  "viewFullReset": "表示をリセット",
+  "viewFullPlotHint": "ピンチで拡大縮小 · ドラッグで移動 · ダブルタップでリセット",
+  "viewFullChartHint": "ピンチで拡大縮小 · 左右にスワイプ",
+  "viewFullChart": "グラフ",
+  "viewFullPlot": "関数グラフ",
+  "viewFullTable": "表"
+}

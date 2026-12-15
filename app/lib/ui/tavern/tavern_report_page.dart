@@ -163,23 +163,28 @@ class _TavernImportReportPageState extends ConsumerState<TavernImportReportPage>
 
 /// A count's name: the engine's key, in words where it is a common one.
 String _countName(BuildContext context, String key) {
-  final zh = Localizations.localeOf(context).languageCode == 'zh';
+  final lang = Localizations.localeOf(context).languageCode;
   const names = {
-    'worldInfoBooks': ('世界书', 'Lorebooks'),
-    'entriesStored': ('世界书条目', 'Lorebook entries'),
-    'entriesEnabled': ('启用的条目', 'Entries on'),
-    'entriesDisabled': ('关闭的条目', 'Entries off'),
-    'regexScripts': ('正则脚本', 'Regex scripts'),
-    'regexIncompatible': ('不兼容的正则', 'Regex that will not run'),
-    'scripts': ('脚本', 'Scripts'),
-    'helperScripts': ('酒馆助手脚本', 'Helper scripts'),
-    'htmlFragments': ('HTML 片段', 'HTML fragments'),
-    'assets': ('资源', 'Assets'),
-    'embeddedFiles': ('内嵌文件', 'Embedded files'),
-    'prompts': ('提示词', 'Prompts'),
-    'macroOccurrences': ('宏', 'Macros'),
-    'decoratorLines': ('装饰器', 'Decorators'),
+    'worldInfoBooks': ('世界书', 'Lorebooks', 'ロアブック'),
+    'entriesStored': ('世界书条目', 'Lorebook entries', 'ロアブック項目'),
+    'entriesEnabled': ('启用的条目', 'Entries on', '有効な項目'),
+    'entriesDisabled': ('关闭的条目', 'Entries off', '無効な項目'),
+    'regexScripts': ('正则脚本', 'Regex scripts', '正規表現スクリプト'),
+    'regexIncompatible': ('不兼容的正则', 'Regex that will not run', '非互換の正規表現'),
+    'scripts': ('脚本', 'Scripts', 'スクリプト'),
+    'helperScripts': ('酒馆助手脚本', 'Helper scripts', 'タバーン補助スクリプト'),
+    'htmlFragments': ('HTML 片段', 'HTML fragments', 'HTML フラグメント'),
+    'assets': ('资源', 'Assets', 'アセット'),
+    'embeddedFiles': ('内嵌文件', 'Embedded files', '埋め込みファイル'),
+    'prompts': ('提示词', 'Prompts', 'プロンプト'),
+    'macroOccurrences': ('宏', 'Macros', 'マクロ'),
+    'decoratorLines': ('装饰器', 'Decorators', 'デコレーター'),
   };
   final name = names[key];
-  return name == null ? key : (zh ? name.$1 : name.$2);
+  if (name == null) return key;
+  return switch (lang) {
+    'zh' => name.$1,
+    'ja' => name.$3,
+    _ => name.$2,
+  };
 }

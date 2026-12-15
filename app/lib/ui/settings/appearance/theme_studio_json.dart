@@ -6,12 +6,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../l10n/l10n.dart';
 import '../../common/app_sheet.dart';
 import '../../common/field_paste.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import 'theme_studio_controller.dart';
+import 'theme_studio_controls.dart' show studioText;
 import 'theme_studio_problems.dart';
 
 class ThemeStudioJsonSheet extends StatefulWidget {
@@ -49,7 +49,6 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
   }
 
   void _check(String text) {
-    final english = AppLocale.isEnglish;
     _note = null;
     _parsed = null;
     _errorAt = null;
@@ -60,15 +59,23 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
       final at = error.offset?.clamp(0, text.length);
       _errorAt = at;
       if (at == null) {
-        _error = english ? 'This is not valid JSON.' : '这不是合法的 JSON。';
+        _error = studioText('这不是合法的 JSON。', 'This is not valid JSON.', '有効な JSON ではありません。');
       } else {
         final line = '\n'.allMatches(text.substring(0, at)).length + 1;
-        _error = english ? 'Not valid JSON near line $line. Tap here to go there.' : 'JSON 在第 $line 行附近写错了，点这里跳过去。';
+        _error = studioText(
+          'JSON 在第 $line 行附近写错了，点这里跳过去。',
+          'Not valid JSON near line $line. Tap here to go there.',
+          '$line 行目付近の JSON が不正です。タップして移動します。',
+        );
       }
       return;
     }
     if (decoded is! Map<String, Object?>) {
-      _error = english ? 'The whole text has to sit inside one pair of { }.' : '最外层要是一对花括号 { }。';
+      _error = studioText(
+        '最外层要是一对花括号 { }。',
+        'The whole text has to sit inside one pair of { }.',
+        '全体を { } のオブジェクトで囲む必要があります。',
+      );
       return;
     }
     try {
@@ -88,7 +95,7 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
 
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: _text.text));
-    if (mounted) setState(() => _note = AppLocale.isEnglish ? 'Copied.' : '已复制。');
+    if (mounted) setState(() => _note = studioText('已复制。', 'Copied.', 'コピーしました。'));
   }
 
   Future<void> _paste() async {
@@ -111,7 +118,6 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.isEnglish;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final c = widget.controller;
@@ -120,25 +126,27 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
         _error ??
         _note ??
         (keepsId
-            ? (english
-                  ? 'This theme keeps its ID "${c.pack.id}"; the ID here is ignored.'
-                  : '正在编辑已有主题，ID 仍然是「${c.pack.id}」，这里写的 ID 不会生效。')
-            : (english ? 'Looks good.' : '格式没问题。'));
+            ? studioText(
+                '正在编辑已有主题，ID 仍然是「${c.pack.id}」，这里写的 ID 不会生效。',
+                'This theme keeps its ID "${c.pack.id}"; the ID here is ignored.',
+                '既存テーマを編集中のため ID「${c.pack.id}」が維持され、ここでの ID は無視されます。',
+              )
+            : studioText('格式没问题。', 'Looks good.', '形式に問題ありません。'));
     return Column(
       children: [
         SheetHeader(
-          english ? 'Edit as JSON' : '直接编辑 JSON',
+          studioText('直接编辑 JSON', 'Edit as JSON', 'JSON を直接編集'),
           actions: [
             SheetIconButton(
               key: const ValueKey('theme-json-copy'),
               icon: AppIcons.copy,
-              tooltip: english ? 'Copy' : '复制',
+              tooltip: studioText('复制', 'Copy', 'コピー'),
               onPressed: _copy,
             ),
             SheetIconButton(
               key: const ValueKey('theme-json-paste'),
               icon: AppIcons.paste,
-              tooltip: english ? 'Paste' : '粘贴',
+              tooltip: studioText('粘贴', 'Paste', '貼り付け'),
               onPressed: _paste,
             ),
           ],
@@ -187,7 +195,7 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
               FilledButton(
                 key: const ValueKey('theme-json-apply'),
                 onPressed: _parsed == null ? null : _apply,
-                child: Text(english ? 'Apply' : '应用'),
+                child: Text(studioText('应用', 'Apply', '適用')),
               ),
             ],
           ),

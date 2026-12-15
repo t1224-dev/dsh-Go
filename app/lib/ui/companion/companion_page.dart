@@ -1305,7 +1305,8 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   void _speakSignal(CompanionSignalV1 signal) {
     final slot = _signals.slots.where((s) => identical(s.signal, signal)).firstOrNull;
     if (slot == null || !mounted) return;
-    final language = Localizations.localeOf(context).languageCode == 'zh' ? 'zh' : 'en';
+    final code = Localizations.localeOf(context).languageCode;
+    final language = code == 'zh' ? 'zh' : (code == 'ja' ? 'ja' : 'en');
     final speech = _signals.speechCandidate(slot, language: language);
     final line = speech == null ? null : _signalLine(signal);
     if (speech == null || line == null) return;
@@ -2146,7 +2147,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
           callMe: persona.callMe,
           whale: companionIsWhale(_characterSourceKey, _character.name),
         ),
-        language: locale.startsWith('zh') ? 'zh' : 'en',
+        language: locale.startsWith('zh') ? 'zh' : (locale.startsWith('ja') ? 'ja' : 'en'),
       );
       if (mounted && written != null && _linesKey().key == key) {
         _ownLinesFor = key;

@@ -21,14 +21,14 @@ import 'theme_studio_preview.dart';
 import 'theme_studio_problems.dart';
 
 /// The groups in page order, with the names the jump row shows.
-const _groups = <(String id, String zh, String en)>[
-  ('info', '基本信息', 'Basics'),
-  ('colors', '颜色', 'Colors'),
-  ('surfaces', '材质与背景', 'Material'),
-  ('typography', '字体', 'Fonts'),
-  ('shapes', '形状与间距', 'Shape'),
-  ('components', '界面组件', 'Components'),
-  ('empty', '新对话页', 'New chat'),
+const _groups = <(String id, String zh, String en, String ja)>[
+  ('info', '基本信息', 'Basics', '基本情報'),
+  ('colors', '颜色', 'Colors', 'カラー'),
+  ('surfaces', '材质与背景', 'Material', '質感と背景'),
+  ('typography', '字体', 'Fonts', 'フォント'),
+  ('shapes', '形状与间距', 'Shape', '形状と余白'),
+  ('components', '界面组件', 'Components', 'コンポーネント'),
+  ('empty', '新对话页', 'New chat', '新規チャット'),
 ];
 
 /// Creates a theme from [initial] as a template, or edits it in place when [editing]. Pops with the saved pack.
@@ -54,7 +54,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
     existingIds: widget.existingIds,
   );
   final _open = <String>{};
-  final _groupKeys = {for (final (id, _, _) in _groups) id: GlobalKey()};
+  final _groupKeys = {for (final (id, _, _, _) in _groups) id: GlobalKey()};
   bool _previewDark = false;
   var _page = StudioPreviewPage.chat;
   bool _saving = false;
@@ -94,7 +94,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
     _resolved = (_previewDark ? buildDarkTheme : buildLightTheme)(
       accent: AppAccent.fromThemePack(draft),
       glassBlur: _glassBlur,
-      glyphLocale: AppLocale.isEnglish ? AppLocale.zhCN : null,
+      glyphLocale: AppLocale.glyphLocale,
       themePack: draft,
       loadedFonts: {...?_savedFonts, ..._c.fontFamilies},
     );
@@ -149,14 +149,13 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
   }
 
   Future<void> _pickTemplate() async {
-    final english = AppLocale.isEnglish;
-    final lang = english ? 'en' : 'zh';
+    final lang = AppLocale.current.languageCode;
     final picked = await showAppSheet<ThemePack>(
       context,
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SheetHeader(english ? 'Start from a Template' : '切换起手模板'),
+          SheetHeader(studioText('切换起手模板', 'Start from a Template', 'テンプレートから開始')),
           Flexible(
             child: ListView(
               shrinkWrap: true,
@@ -190,7 +189,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
       final said = studioProblemText(detail);
       if (said != detail) return said;
     }
-    return themeImportProblemText(error, english: AppLocale.isEnglish);
+    return themeImportProblemText(error);
   }
 
   Future<void> _save() async {
@@ -220,7 +219,6 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.isEnglish;
     final savedFonts = ref.watch(themeLoadedFontsProvider(widget.initial?.id)).value ?? const <String, String>{};
     if (_resolved == null || !identical(savedFonts, _savedFonts)) {
       _savedFonts = savedFonts;
@@ -238,30 +236,30 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
           ListenableBuilder(
             listenable: _c,
             builder: (context, _) => SheetHeader(
-              english ? 'Theme Studio' : '主题工坊创作器',
+              studioText('主题工坊创作器', 'Theme Studio', 'テーマスタジオ'),
               actions: [
                 SheetIconButton(
                   key: const ValueKey('theme-studio-undo'),
                   icon: AppIcons.restart,
-                  tooltip: english ? 'Undo' : '撤销上一步',
+                  tooltip: studioText('撤销上一步', 'Undo', '元に戻す'),
                   onPressed: _c.canUndo ? _c.undo : null,
                 ),
                 SheetIconButton(
                   key: const ValueKey('theme-studio-template'),
                   icon: AppIcons.mediaVary,
-                  tooltip: english ? 'Switch starter template' : '切换起手模板',
+                  tooltip: studioText('切换起手模板', 'Switch starter template', 'テンプレートを切り替え'),
                   onPressed: () => unawaited(_pickTemplate()),
                 ),
                 SheetIconButton(
                   key: const ValueKey('theme-studio-randomize'),
                   icon: AppIcons.generateMedia,
-                  tooltip: english ? 'Random inspiration' : '随机灵感风格',
+                  tooltip: studioText('随机灵感风格', 'Random inspiration', 'ランダムスタイル'),
                   onPressed: _c.randomizeLook,
                 ),
                 SheetIconButton(
                   key: const ValueKey('theme-studio-json'),
                   icon: AppIcons.code,
-                  tooltip: english ? 'Edit as JSON' : '直接编辑 JSON',
+                  tooltip: studioText('直接编辑 JSON', 'Edit as JSON', 'JSON を直接編集'),
                   onPressed: () => unawaited(_editJson()),
                 ),
               ],
@@ -283,10 +281,10 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
             child: Row(
               spacing: 6,
               children: [
-                for (final (id, zh, en) in _groups)
+                for (final (id, zh, en, ja) in _groups)
                   ActionChip(
                     key: ValueKey('theme-studio-jump-$id'),
-                    label: Text(english ? en : zh),
+                    label: Text(studioText(zh, en, ja)),
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: const StadiumBorder(),
@@ -340,7 +338,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
                     FilledButton(
                       key: const ValueKey('theme-studio-save'),
                       onPressed: _saving ? null : () => unawaited(_save()),
-                      child: Text(english ? 'Save & Apply Theme Pack' : '保存并启用主题包'),
+                      child: Text(studioText('保存并启用主题包', 'Save & Apply Theme Pack', 'テーマパックを保存して適用')),
                     ),
                   ],
                 ),
@@ -378,7 +376,6 @@ class _PreviewDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.isEnglish;
     final screen = MediaQuery.sizeOf(context).height - MediaQuery.viewPaddingOf(context).top;
     final room = screen - MediaQuery.viewInsetsOf(context).bottom - _reserved;
     if (room < _least) return const SizedBox(height: 4);
@@ -400,17 +397,20 @@ class _PreviewDock extends StatelessWidget {
               spacing: 12,
               children: [
                 StudioChoice<StudioPreviewPage>(
-                  label: english ? 'Preview' : '预览哪一页',
+                  label: studioText('预览哪一页', 'Preview', 'プレビュー'),
                   items: [
-                    (StudioPreviewPage.chat, english ? 'Chat' : '对话'),
-                    (StudioPreviewPage.newChat, english ? 'New chat' : '新对话页'),
+                    (StudioPreviewPage.chat, studioText('对话', 'Chat', 'チャット')),
+                    (StudioPreviewPage.newChat, studioText('新对话页', 'New chat', '新規チャット')),
                   ],
                   value: page,
                   onChanged: onPage,
                 ),
                 StudioChoice<bool>(
-                  label: english ? 'Appearance' : '明暗',
-                  items: [(false, english ? 'Light' : '浅色'), (true, english ? 'Dark' : '深色')],
+                  label: studioText('明暗', 'Appearance', '外観'),
+                  items: [
+                    (false, studioText('浅色', 'Light', 'ライト')),
+                    (true, studioText('深色', 'Dark', 'ダーク')),
+                  ],
                   value: dark,
                   onChanged: onDark,
                 ),

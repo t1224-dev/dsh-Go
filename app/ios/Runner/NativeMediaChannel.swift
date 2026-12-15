@@ -496,8 +496,18 @@ private final class CaptionPill: UIView {
   /// In the language the app shows: `flutter.app_language` is lib/state/locale_state.dart's.
   private static var closeLabel: String {
     let chosen = UserDefaults.standard.string(forKey: "flutter.app_language")
-    let chinese = chosen == "zh" || (chosen != "en" && Locale.preferredLanguages.first?.hasPrefix("zh") == true)
-    return chinese ? "关闭字幕" : "Close caption"
+    switch chosen {
+    case "zh": return "关闭字幕"
+    case "ja": return "字幕を閉じる"
+    case "en": return "Close caption"
+    default:
+      for preferred in Locale.preferredLanguages {
+        if preferred.hasPrefix("zh") { return "关闭字幕" }
+        if preferred.hasPrefix("ja") { return "字幕を閉じる" }
+        if preferred.hasPrefix("en") { return "Close caption" }
+      }
+      return "Close caption"
+    }
   }
 
   init(onClose: @escaping () -> Void) {

@@ -817,7 +817,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                     // SafeMode.prepare writes its own briefing; leave the original home untouched.
                     if (!safe) GuestSetup.writeAgentsMd(
                         installer.rootfs, storage, phone && PhoneControl.switchedOn(app), pendingVisualReplies, actualDirect,
-                        nativeLocale = if (AppStrings.isEnglish(app)) "en" else "zh-CN",
+                        nativeLocale = AppStrings.nativeLocale(app),
                     )
                 }
                 if (phone) PhoneControl.get(app).launched(p.phoneMounted)
@@ -1106,7 +1106,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         worker.execute {
             val hazards = try {
                 SafeMode.preflight(installer.rootfs, AppStrings.get(app, R.string.safe_patch_hazard)) { names ->
-                    AppStrings.get(app, R.string.safe_env_hazard, names.joinToString(if (AppStrings.isEnglish(app)) ", " else "、"))
+                    AppStrings.get(app, R.string.safe_env_hazard, names.joinToString(if (AppStrings.usesIdeographicComma(app)) "、" else ", "))
                 }.map { it.toMap() }
             } catch (_: Exception) {
                 emptyList()

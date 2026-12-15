@@ -32,8 +32,9 @@ import 'package:flutter/material.dart';
 /// ## 汉字字形
 ///
 /// 中日韩统一码同一个码位在不同地区字形不同(如「直」「写」)。务必在
-/// `MaterialApp` 里声明 `supportedLocales: [Locale('zh', 'CN'), ...]` 并接入
-/// `GlobalMaterialLocalizations`,否则在非中文系统语言下会取到日文字形。
+/// `MaterialApp` 里声明 `supportedLocales: [Locale('zh', 'CN'), Locale('en'), Locale('ja')]`
+/// 并接入 `GlobalMaterialLocalizations`,并通过 [withGlyphLocale] 显式指定字形区域:
+/// 中文界面用 `zh_CN`,日文界面用 `ja`,英文界面回退 `zh_CN` 保持中文内容字形。
 abstract final class AppType {
   /// 无衬线族。`null` = 系统默认(Android:Roboto + 系统中文字体)。
   /// 将来若打包拉丁 UI 字体,只改这一处。
@@ -50,7 +51,9 @@ abstract final class AppType {
   static const monoFallback = <String>['monospace', 'Noto Sans Mono CJK SC', 'Noto Sans CJK SC'];
 
   /// [t] with every style's glyph locale set to [locale] (null: unchanged).
-  /// The English UI passes zh_CN so Chinese content keeps Chinese shapes.
+  /// The English UI passes zh_CN so Chinese content keeps Chinese shapes;
+  /// the Japanese UI passes ja so Japanese text keeps Japanese glyph shapes
+  /// even on Chinese system locales.
   static TextTheme withGlyphLocale(TextTheme t, Locale? locale) {
     if (locale == null) return t;
     final s = TextStyle(locale: locale);

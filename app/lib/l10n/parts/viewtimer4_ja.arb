@@ -1,0 +1,9 @@
+{
+  "viewTimerAlarmText": "{length}が終了しました",
+  "viewTimerAlarmHours": "{count} 時間",
+  "viewTimerAlarmMinutes": "{count} 分",
+  "viewTimerAlarmSeconds": "{count} 秒",
+  "viewTimerAlarmChannel": "タイマー",
+  "viewTimerAlarmOff": "通知がオフのため、DSH Go がバックグラウンドにある間はタイマー終了をお知らせできません。",
+  "viewTimerAlarmSettings": "オンにする"
+}

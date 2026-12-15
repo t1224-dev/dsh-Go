@@ -1,0 +1,22 @@
+{
+  "viewAppUntitled": "ミニアプリ",
+  "viewAppStreaming": "ミニアプリを作成中",
+  "viewAppWriting": "作成中",
+  "viewAppLines": "{count} 行",
+  "viewAppIncomplete": "ミニアプリの作成が完了しませんでした",
+  "viewAppTooLarge": "このミニアプリは {size} KB で上限の {limit} KB を超えているため、実行されませんでした",
+  "viewAppUnsupported": "この端末ではミニアプリを実行できません。ソースコードを表示します。",
+  "viewAppStarting": "ミニアプリを起動中",
+  "viewAppTapToRun": "タップして実行",
+  "viewAppInFullscreen": "全画面で実行中",
+  "viewAppFullscreen": "全画面",
+  "viewAppReload": "再実行",
+  "viewAppSource": "ソース",
+  "viewAppClosed": "ミニアプリを終了しました",
+  "viewAppErrors": "{count} 件のエラー",
+  "viewAppFix": "AI に修正を依頼",
+  "viewAppFixMessage": "ミニアプリ「{title}」でエラーが発生しました：\n{errors}\n修正したうえで、完全な dsh-app をもう一度送信してください。",
+  "viewAppOpenLink": "ブラウザで {host} を開きますか？",
+  "viewAppOk": "OK",
+  "viewAppLeft": "ミニアプリがページ外へ移動しようとしたため、再読み込みしました"
+}

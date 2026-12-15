@@ -1,0 +1,15 @@
+/* Info.plist in Japanese; English is in Info.plist itself. */
+"NSLocalNetworkUsageDescription" = "選択した DSH ホストへの接続に使用します。オンデバイス端末操作を有効にした場合、この iPhone 自身の開発者サービスへの接続にも使用します。";
+"NSRemindersFullAccessUsageDescription" = "オンデバイスエンジンからのリクエストを承認したときに、リマインダーを読み取りまたは変更します。";
+"NSRemindersUsageDescription" = "オンデバイスエンジンからのリクエストを承認したときに、リマインダーを読み取りまたは変更します。";
+"NSContactsUsageDescription" = "オンデバイスエンジンからのリクエストを承認したときに、連絡先を検索または追加します。";
+"NSLocationWhenInUseUsageDescription" = "承認したリクエストの位置情報を読み取ります。バックグラウンド位置保護を有効にした場合、バックグラウンド実行中のオンデバイスタスクを維持するためにも位置情報の更新を使用します（座標は保存・送信されません）。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "バックグラウンド位置保護を有効にした場合に限り、オンデバイスタスクのバックグラウンド実行中に位置情報の更新を使用します。座標は保存・送信されませんが、バッテリー消費が増える場合があります。";
+"NSCameraUsageDescription" = "撮影した写真を添付ファイルとして DSH に送信します。";
+"NSCalendarsUsageDescription" = "予定の追加を承認したときにカレンダーの編集画面を開きます。";
+"NSMicrophoneUsageDescription" = "音声入力にマイクを使用します。";
+"NSSpeechRecognitionUsageDescription" = "音声入力をテキストに変換します。端末内で認識できない場合、音声は Apple の音声認識サービスで処理されます。";
+"NSPhotoLibraryUsageDescription" = "画像を選択して添付ファイルとして DSH に送信します。";
+"NSPhotoLibraryAddUsageDescription" = "生成された画像を写真ライブラリに保存します。";
+"New chat" = "新しいチャット";
+"Voice input" = "音声入力";

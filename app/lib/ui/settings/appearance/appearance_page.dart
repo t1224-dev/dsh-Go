@@ -126,7 +126,11 @@ class AppearancePage extends ConsumerWidget {
         ),
         if (includeThemePacks)
           SettingsSection(
-            title: AppLocale.isEnglish ? 'Theme Packs & Workshop' : '主题包与创意工坊',
+            title: switch (AppLocale.current.languageCode) {
+              'en' => 'Theme Packs & Workshop',
+              'ja' => 'テーマパックとワークショップ',
+              _ => '主题包与创意工坊',
+            },
             children: const [ThemePacksSection()],
           ),
       ],

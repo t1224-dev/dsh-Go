@@ -387,7 +387,11 @@ class ChatEmptyState extends StatelessWidget {
                   padding: EdgeInsets.only(top: compact ? 14 : 24),
                   child: _CollapsibleSuggestions(
                     editorial: editorial,
-                    label: AppLocale.isEnglish ? 'Quick start' : '快速上手',
+                    label: switch (AppLocale.current.languageCode) {
+                      'en' => 'Quick start',
+                      'ja' => 'クイックスタート',
+                      _ => '快速上手',
+                    },
                     child: _suggestionsBlock(order, tipList, editorial),
                   ),
                 )

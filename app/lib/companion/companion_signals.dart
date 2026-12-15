@@ -497,7 +497,7 @@ final class CompanionSignalGate {
     final consent = _consents[slot._ingress.source]!;
     if (!consent.optionalSpeech) return null;
     final text = _template(slot.signal, language);
-    if (text.runes.length > (language == 'zh' ? 40 : 80)) return null;
+    if (text.runes.length > (language == 'zh' || language == 'ja' ? 40 : 80)) return null;
     final speech = CompanionSignalSpeech._('signal-${++_nonce}', slot, text, consent.voice, consent.nightCare);
     return speechCurrent(speech) ? speech : null;
   }
@@ -640,31 +640,46 @@ bool _sameBinding(CompanionRecallBinding? a, CompanionRecallBinding b) =>
     a.sessionId == b.sessionId;
 
 String _template(CompanionSignalV1 signal, String language) {
-  final zh = language == 'zh';
+  String pick(String zh, String en, String ja) => switch (language) {
+    'zh' => zh,
+    'ja' => ja,
+    _ => en,
+  };
   final p = signal.payload;
   return switch (signal.kind) {
     'task.terminal' => switch (p['phase']) {
-      'completed' => zh ? '这一轮已完成。' : 'This turn completed.',
-      'output_limit' => zh ? '这一轮已到输出上限。' : 'This turn reached its output limit.',
-      'stopped' => zh ? '这一轮已停止。' : 'This turn was stopped.',
-      'interrupted' => zh ? '这一轮已中断。' : 'This turn was interrupted.',
-      'failed' => zh ? '这一轮未能完成。' : 'This turn could not complete.',
-      _ => zh ? '这一轮的结果尚不明确。' : 'The turn outcome is unknown.',
+      'completed' => pick('这一轮已完成。', 'This turn completed.', 'このターンが完了しました。'),
+      'output_limit' => pick('这一轮已到输出上限。', 'This turn reached its output limit.', 'このターンは出力上限に達しました。'),
+      'stopped' => pick('这一轮已停止。', 'This turn was stopped.', 'このターンは停止しました。'),
+      'interrupted' => pick('这一轮已中断。', 'This turn was interrupted.', 'このターンは中断されました。'),
+      'failed' => pick('这一轮未能完成。', 'This turn could not complete.', 'このターンは完了できませんでした。'),
+      _ => pick('这一轮的结果尚不明确。', 'The turn outcome is unknown.', 'このターンの結果は不明です。'),
     },
     'run.result' => switch (p['result']) {
-      'succeeded' when p['runKind'] == 'test' =>
-        zh ? '测试命令执行成功，测试数量未知。' : 'The test command succeeded; test counts are unknown.',
-      'succeeded' when p['runKind'] == 'build' => zh ? '构建命令执行成功。' : 'The build command succeeded.',
-      'succeeded' => zh ? '这条命令执行成功。' : 'This command succeeded.',
-      'failed' => zh ? '这条执行命令失败了。' : 'This command failed.',
-      'cancelled' => zh ? '这条执行命令已取消。' : 'This command was cancelled.',
-      'not_run' => zh ? '这条命令没有执行。' : 'This command was not run.',
-      _ => zh ? '这条命令的结果尚不明确。' : 'The command outcome is unknown.',
+      'succeeded' when p['runKind'] == 'test' => pick(
+        '测试命令执行成功，测试数量未知。',
+        'The test command succeeded; test counts are unknown.',
+        'テストコマンドが成功しました（件数は不明です）。',
+      ),
+      'succeeded' when p['runKind'] == 'build' => pick(
+        '构建命令执行成功。',
+        'The build command succeeded.',
+        'ビルドコマンドが成功しました。',
+      ),
+      'succeeded' => pick('这条命令执行成功。', 'This command succeeded.', 'コマンドが成功しました。'),
+      'failed' => pick('这条执行命令失败了。', 'This command failed.', 'コマンドが失敗しました。'),
+      'cancelled' => pick('这条执行命令已取消。', 'This command was cancelled.', 'コマンドがキャンセルされました。'),
+      'not_run' => pick('这条命令没有执行。', 'This command was not run.', 'コマンドは実行されませんでした。'),
+      _ => pick('这条命令的结果尚不明确。', 'The command outcome is unknown.', 'コマンドの結果は不明です。'),
     },
-    'task.approval_waiting' => zh ? '有一个请求等你查看。' : 'A request is waiting for you.',
-    'task.approval_cleared' => zh ? '这个请求已经结束。' : 'This request is no longer pending.',
-    'app.late_use' => zh ? '你还在这里，想歇一会儿也可以。' : 'You are still here. You can take a break if you want.',
-    _ => zh ? '这项状态暂不可用。' : 'This status is unavailable.',
+    'task.approval_waiting' => pick('有一个请求等你查看。', 'A request is waiting for you.', '確認待ちのリクエストがあります。'),
+    'task.approval_cleared' => pick('这个请求已经结束。', 'This request is no longer pending.', 'このリクエストは終了しました。'),
+    'app.late_use' => pick(
+      '你还在这里，想歇一会儿也可以。',
+      'You are still here. You can take a break if you want.',
+      'まだ起きているんだね、少し休んでもいいよ。',
+    ),
+    _ => pick('这项状态暂不可用。', 'This status is unavailable.', 'このステータスは利用できません。'),
   };
 }
 

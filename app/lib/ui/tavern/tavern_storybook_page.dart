@@ -110,7 +110,11 @@ class _TavernStorybookPageState extends ConsumerState<TavernStorybookPage> {
   void _epub(TavernStory story) {
     final l10n = context.l10n;
     final words = TavernBookWords(
-      language: Localizations.localeOf(context).languageCode == 'zh' ? 'zh-CN' : 'en',
+      language: switch (Localizations.localeOf(context).languageCode) {
+        'zh' => 'zh-CN',
+        'ja' => 'ja',
+        _ => 'en',
+      },
       contents: l10n.tavernStorybookContents,
       chapter: l10n.tavernStorybookChapter,
       madeWith: l10n.tavernStorybookMadeWith,

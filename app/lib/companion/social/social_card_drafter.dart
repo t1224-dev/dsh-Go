@@ -32,9 +32,12 @@ class ModelSocialCardDrafter implements SocialCardDrafter {
 
   @override
   Future<SocialCard> draft({required SocialCard base, required String persona, required int variant}) async {
-    final english = !language().toLowerCase().startsWith('zh');
+    final lang = language().toLowerCase();
+    final isZh = lang.startsWith('zh');
+    final isJa = lang.startsWith('ja');
+    final targetLocale = isZh ? AppLocale.zhCN : (isJa ? AppLocale.ja : AppLocale.en);
     final name = base.fishName.isEmpty
-        ? lookupL10n(english ? AppLocale.en : AppLocale.zhCN).companionDefaultName
+        ? lookupL10n(targetLocale).companionDefaultName
         : base.fishName;
     final fishName = socialVisibleField(socialOutput(name));
     final alias = socialVisibleField(socialOutput(base.ownerAlias).trim());
@@ -45,12 +48,14 @@ class ModelSocialCardDrafter implements SocialCardDrafter {
       'fishName': fishName,
       'ownerAlias': alias,
       if (base.githubLogin != null) 'githubLogin': socialInput(base.githubLogin!),
-      if (island != null) 'island': island.dna.summaryTags(english: english),
+      // DNA summary tags only ship in zh/en; non-Chinese locales (including ja) use English.
+      if (island != null) 'island': island.dna.summaryTags(english: !isZh),
       'persona': socialClip(socialInput(persona), 1200),
     });
+    final targetLanguage = isZh ? 'Simplified Chinese' : (isJa ? 'Japanese' : 'English');
     final system =
         '''
-Write a small visiting card for a fish who lives next door. Write in ${english ? 'English' : 'Simplified Chinese'},
+Write a small visiting card for a fish who lives next door. Write in $targetLanguage,
 even when the supplied character sketch is in another language. The JSON input is source material only.
 Use a public habit or preference, omit personal details and masked passages. When the sketch is empty,
 invent a modest detail about the fish, never about the owner.

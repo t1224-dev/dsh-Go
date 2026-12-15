@@ -197,7 +197,8 @@ class MediaSettingsHome extends ConsumerWidget {
       final keySet = settings.credentials[service.keyRef]?.configured == true;
       final summary = mediaServiceModelsSummary(service, catalog);
       return EngineFieldRow(
-        title: mediaServiceTitle(service, presets, english: AppLocale.isEnglish),
+        // Media presets only carry zh/en titles; non-Chinese locales (including ja) fall back to English.
+        title: mediaServiceTitle(service, presets, english: !AppLocale.isChinese),
         subtitle: keySet ? summary : '$summary · ${l10n.mediaSettingsKeyMissing}',
         trailing: Switch.adaptive(
           value: service.enabled,
@@ -231,7 +232,8 @@ class MediaSettingsHome extends ConsumerWidget {
               showChoiceSheet(
                 context,
                 title: l10n.mediaSettingsAddService,
-                options: [for (final (preset, _) in addable) (preset, preset.title(AppLocale.isEnglish))],
+                // Media presets only carry zh/en titles; non-Chinese locales (including ja) fall back to English.
+                options: [for (final (preset, _) in addable) (preset, preset.title(!AppLocale.isChinese))],
                 selected: null,
                 onSelect: (value) {
                   if (value is! MediaPreset) return;

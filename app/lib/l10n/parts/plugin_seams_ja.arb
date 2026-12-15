@@ -1,0 +1,8 @@
+{
+  "seamsTitle": "アプリ内インターフェース",
+  "seamsOverlay": "チャットオーバーレイ",
+  "seamsOverlayNote": "チャット画面に常駐し、メモリ不足時は自動的に解放されます",
+  "seamsSidebarPage": "サイドバー項目",
+  "seamsSettingsPage": "プラグイン設定ページ",
+  "seamsDetailPage": "プラグイン詳細拡張"
+}

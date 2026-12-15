@@ -1,0 +1,10 @@
+{
+  "fileImageName": "画像",
+  "fileSharedText": "共有テキスト.txt",
+  "fileChatFallback": "チャット",
+  "fileUploadToHost": "PC にファイルを送信",
+  "fileUploadToHostHint": "PC 上のこのチャットのワークスペースへ無圧縮で送信",
+  "fileUploadProgress": "送信中 {done}/{total}：{name}",
+  "fileUploadDone": "PC に送信しました：{names}",
+  "fileUploadFailed": "PC に送信できませんでした"
+}

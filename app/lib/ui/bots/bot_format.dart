@@ -50,7 +50,7 @@ String shortTime(DateTime? time, {DateTime? now}) {
   return '${time.year}/${time.month}/${time.day}';
 }
 
-/// `12345` → `1.2 万`, `980` → `980`.
+/// `12345` → `1.2 万`, `980` → `980`. Both zh and ja use myriad (万/億) units via appL10n.
 String compactCount(int value) {
   if (AppLocale.isEnglish) return NumberFormat.compact(locale: 'en').format(value);
   if (value >= 100000000) return appL10n.botsCountHundredMillion((value / 100000000).toStringAsFixed(1));

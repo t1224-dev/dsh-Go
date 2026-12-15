@@ -248,8 +248,15 @@ Return only ${jsonEncode(shape)}.''',
     String? note,
     Completer<void>? cancel,
   }) async {
-    final english = language().toLowerCase().startsWith('en');
-    final languageRule = english ? 'Write all dialogue, reports and gift names in English.' : '对话、两封信和礼物名称全部使用简体中文。';
+    final lang = language().toLowerCase();
+    final isZh = lang.startsWith('zh');
+    final isJa = lang.startsWith('ja');
+    final english = !isZh && !isJa;
+    final languageRule = isZh
+        ? '对话、两封信和礼物名称全部使用简体中文。'
+        : isJa
+        ? '会話、2通の手紙、贈り物の名前はすべて自然な日本語で書いてください。'
+        : 'Write all dialogue, reports and gift names in English.';
     final direction = _giftDirection(gift);
     final local = {
       'guest': _card(guest),
@@ -259,9 +266,10 @@ Return only ${jsonEncode(shape)}.''',
     final scene = _data({
       ...local,
       if (gift == VisitGift.none)
-        'possibleReturnGiftNames': visitGiftIdeas(gift, english: english)
+        // Gift idea inspiration lists only ship in zh/en; non-Chinese locales (including ja) use English inspiration.
+        'possibleReturnGiftNames': visitGiftIdeas(gift, english: !isZh)
       else
-        'possibleGuestGiftNames': visitGiftIdeas(gift, english: english),
+        'possibleGuestGiftNames': visitGiftIdeas(gift, english: !isZh),
     });
     final peer = _card(host, peer: true);
     final system = '$_houseRules\n$languageRule';

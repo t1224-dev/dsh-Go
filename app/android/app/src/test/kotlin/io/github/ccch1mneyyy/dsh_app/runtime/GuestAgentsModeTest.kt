@@ -34,6 +34,10 @@ class GuestAgentsModeTest {
             assertTrue(direct.contains("`${root.canonicalPath}/root/workspace`"))
             assertTrue(direct.contains("`${root.canonicalPath}/root/.dsh/dsh-app/diagnostics.md`"))
 
+            // ja has no agent-instructions file of its own: English, not Chinese.
+            GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true, nativeLocale = "ja")
+            assertEquals(english, file.readText())
+
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true, nativeLocale = "zh-CN")
             assertArrayEquals(original, file.readBytes())
         } finally { root.deleteRecursively() }

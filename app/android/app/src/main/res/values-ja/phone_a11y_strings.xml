@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings of the phone-control accessibility service in Japanese. -->
+<resources>
+    <string name="phone_a11y_label">DSH スマホ操作</string>
+    <string name="phone_a11y_description">あなたが DSH にスマホ操作を依頼したときのみ動作します。現在の画面のテキストを読み取り（必要に応じてスクリーンショットを取得）、指示どおりにタップ・入力・スワイプを行います。画面内容は DSH で選択した DeepSeek モデルに送信されます。動作中は画面上部のバーからいつでも一時停止・停止・指示の変更ができ、送信・決済・削除などの操作は事前に確認を求めます。DSH がパスワードや認証コードを入力したり、代わりに決済したり、システム設定や権限を変更したりすることはありません。</string>
+    <string name="overlay_ball_running">DSH がスマホを操作中。タップで展開、長押しで停止</string>
+    <string name="overlay_ball_paused">一時停止中。タップで展開、長押しで停止</string>
+    <string name="overlay_ball_waiting">DSH が待機中。タップで展開</string>
+    <string name="overlay_ball_stopped">停止済み</string>
+    <string name="overlay_collapse">詳細を隠す</string>
+    <string name="overlay_expand">詳細を表示</string>
+    <string name="overlay_fold">ボールに縮小</string>
+    <string name="overlay_fold_row">ボールに縮小</string>
+    <string name="overlay_hold_hint">一時停止ボタンまたはボールを 1 秒長押しすると停止します</string>
+    <string name="overlay_thought">DSH の思考</string>
+    <string name="overlay_stop_description">DSH の操作を停止</string>
+    <string name="overlay_back_description">DSH Go に戻る</string>
+    <string name="overlay_stop_row">停止</string>
+    <string name="overlay_step">ステップ %1$d</string>
+    <string name="overlay_dsh_working">DSH が作業中</string>
+    <string name="overlay_screen_view">バックグラウンド画面（閲覧のみ）。タップしてサイズ変更</string>
+    <string name="overlay_screen_minimize">バックグラウンド画面を最小化</string>
+    <string name="overlay_screen_restore">バックグラウンド画面を最小化中。タップして展開</string>
+    <string name="overlay_paused_short">一時停止中</string>
+    <string name="overlay_waiting">下であなたの操作を待機中</string>
+    <string name="overlay_waived">確認免除</string>
+    <string name="overlay_meta_separator">" · "</string>
+    <string name="overlay_unlocks_review">確認</string>
+    <string name="overlay_unlock_system">システム設定</string>
+    <string name="overlay_unlock_secrets">パスワードと認証コード</string>
+    <string name="overlay_unlock_own_app">DSH Go 本体</string>
+    <string name="overlay_list_separator">"、"</string>
+    <string name="overlay_move_left">左へ移動</string>
+    <string name="overlay_move_centre">中央へ移動</string>
+    <string name="overlay_move_right">右へ移動</string>
+    <string name="overlay_preview_waiting">バックグラウンド画面を待機中…</string>
+    <string name="overlay_preview_protected">保護された画面です。プレビューは非表示です。</string>
+    <string name="overlay_preview_unavailable">バックグラウンドプレビューを利用できません。</string>
+    <string name="overlay_control_rejected">タスクはこの操作を受け付けませんでした。</string>
+    <string name="overlay_steer_rejected">送信されませんでした。タスクはもうこのメッセージを受け付けません（入力内容は保持されます）。</string>
+    <string name="overlay_preview_in_use">別のタスクをプレビュー中です</string>
+    <string name="background_parallel_limit_invalid">バックグラウンドタスク数は 1・2・3 から選択してください。</string>
+    <string name="background_parallel_limit_save_failed">バックグラウンドタスク上限を保存できませんでした。もう一度お試しください。</string>
+</resources>

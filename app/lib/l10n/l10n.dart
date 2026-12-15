@@ -4,7 +4,7 @@
 //  - Without a BuildContext (state, services, error mapping): `appL10n.xxx`,
 //    which always follows the language the app is showing.
 //
-// Strings live in lib/l10n/parts/<area>_{zh,en}.arb; tool/l10n_merge.py
+// Strings live in lib/l10n/parts/<area>_{zh,en,ja}.arb; tool/l10n_merge.py
 // merges them and regenerates lib/l10n/gen/.
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
@@ -22,10 +22,12 @@ bool get wordsForIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 abstract final class AppLocale {
   static const zhCN = Locale('zh', 'CN');
   static const en = Locale('en');
+  static const ja = Locale('ja');
 
   /// Locales MaterialApp offers. zh_CN (not bare zh) keeps CJK glyphs
-  /// Chinese on non-Chinese systems (typography.dart「汉字字形」).
-  static const supported = [zhCN, en];
+  /// Chinese on non-Chinese systems (typography.dart「汉字字形」); ja keeps
+  /// Japanese glyphs for Japanese UI.
+  static const supported = [zhCN, en, ja];
 
   static Locale _locale = zhCN;
   static L10n _l10n = lookupL10n(zhCN);
@@ -35,22 +37,45 @@ abstract final class AppLocale {
 
   static bool get isEnglish => _locale.languageCode == 'en';
 
+  static bool get isJapanese => _locale.languageCode == 'ja';
+
+  static bool get isChinese => _locale.languageCode == 'zh';
+
   static L10n get l10n => _l10n;
 
-  /// Switches [appL10n] to [locale] (zh_CN or en).
+  /// Explicit text glyph locale for [locale]: English keeps Chinese shapes for
+  /// Chinese content, Japanese pins Japanese shapes even on Chinese systems,
+  /// and Chinese already inherits zh_CN from MaterialApp.
+  static Locale? glyphLocaleFor(Locale locale) => switch (locale.languageCode) {
+    'en' => zhCN,
+    'ja' => ja,
+    _ => null,
+  };
+
+  static Locale? get glyphLocale => glyphLocaleFor(_locale);
+
+  static Locale _canonical(Locale locale) => switch (locale.languageCode) {
+    'en' => en,
+    'ja' => ja,
+    _ => zhCN,
+  };
+
+  /// Switches [appL10n] to [locale] (zh_CN, en, or ja).
   static void use(Locale locale) {
-    final next = locale.languageCode == 'en' ? en : zhCN;
+    final next = _canonical(locale);
     if (next == _locale) return;
     _locale = next;
     _l10n = lookupL10n(next);
   }
 
-  /// Chinese for any Chinese system language, English for everything else.
+  /// Picks the first matching supported system language (zh, en, ja);
+  /// falls back to English for other system locales, or zh_CN when unknown.
   static Locale resolve(Locale? chosen, List<Locale>? system) {
-    if (chosen != null) return chosen.languageCode == 'en' ? en : zhCN;
+    if (chosen != null) return _canonical(chosen);
     for (final l in system ?? const <Locale>[]) {
       if (l.languageCode == 'zh') return zhCN;
       if (l.languageCode == 'en') return en;
+      if (l.languageCode == 'ja') return ja;
     }
     return (system == null || system.isEmpty) ? zhCN : en;
   }

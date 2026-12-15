@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_scope_busy">バックグラウンドリソースが使用中、または解放処理中です。元のタスクの完了を待ってください。</string>
+    <string name="phone_scope_history_full">このサービスには 256 件のタスク完了記録が保持されています。すべてのタスクを解放してチャンネルをオフにし、改めて明示的に選択してください。自動的には再起動しません。</string>
+    <string name="phone_scope_mode_mismatch">このサービスは互換モードで動作しています。解放してチャンネルをオフにしてから、明示的に再接続してください。</string>
+</resources>

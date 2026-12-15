@@ -1,0 +1,18 @@
+{
+  "voiceScribeReadFailed": "音声設定を読み込めませんでした。もう一度お試しください。",
+  "voiceScribeSavedReadFailed": "保存しました。最新の設定を表示するには更新してください。",
+  "voiceScribeSaveUnconfirmed": "保存を確認できませんでした。更新するか、もう一度お試しください。",
+  "voiceScribeTitle": "音声設定",
+  "voiceScribePolishPrompt": "推敲プロンプト",
+  "voiceScribeLanguage": "認識言語",
+  "voiceScribeRefresh": "更新",
+  "voiceScribeHostChanged": "接続が変更されました。もう一度開いて続行してください。",
+  "voiceScribeUnsupported": "この接続では音声設定を利用できません。",
+  "voiceScribePluginDefault": "デフォルト",
+  "voiceScribeBuiltInPrompt": "組み込みプロンプト",
+  "voiceScribeProviders": "認識サービス",
+  "voiceScribeKeySet": "キー設定済み",
+  "voiceScribeNoKey": "キー未設定",
+  "voiceScribeHotwords": "ホットワード",
+  "voiceScribeHotwordRules": "{count} 件のルール"
+}
