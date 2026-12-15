@@ -1,0 +1,12 @@
+"DSH Go is working" = "DSH Go が動作中";
+"This conversation is still going" = "この会話はまだ進行中です";
+"Ask DSH Go" = "DSH Go に聞く";
+"Ask" = "質問する";
+"Message" = "メッセージ";
+"What would you like to ask?" = "何を聞きますか？";
+"Ask DSH Go ${text}" = "DSH Go に ${text} を聞く";
+"Opens a new conversation with this message in the composer." = "このメッセージを入力欄に入れた状態で新しい会話を開きます。";
+"Voice Input" = "音声入力";
+"Opens a new conversation and starts dictating." = "新しい会話を開いて音声入力を開始します。";
+"New Conversation" = "新しい会話";
+"Opens a new conversation." = "新しい会話を開きます。";

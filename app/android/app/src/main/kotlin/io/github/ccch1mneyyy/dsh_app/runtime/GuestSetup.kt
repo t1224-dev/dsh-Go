@@ -180,7 +180,9 @@ object GuestSetup {
             val existing = source?.readText()
             if (Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS) &&
                 existing?.startsWith(AGENTS_MARKER) != true) return
-            val english = nativeLocale == "en"
+            // Agent instructions exist in zh/en only; ja (and any other
+            // non-Chinese locale) gets the English file, not the Chinese one.
+            val english = !nativeLocale.startsWith("zh")
             val instructions = if (english) AGENTS_MD_EN else AGENTS_MD
             val environment = if (directEngine) {
                 val directInstructions = if (english) {
