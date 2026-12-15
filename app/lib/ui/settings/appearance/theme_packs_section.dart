@@ -42,18 +42,52 @@ final themePackPickerProvider = Provider<Future<File?> Function()>(
   },
 );
 
-String themeImportProblemText(ThemeImportException error, {required bool english}) => switch (error.problem) {
-  ThemeImportProblem.notAZip => english ? 'Selected file is not a valid ZIP archive.' : '所选文件不是有效的 ZIP 压缩包。',
-  ThemeImportProblem.noPack => english ? 'No theme.json found in the archive.' : '压缩包中未找到 theme.json 清单。',
-  ThemeImportProblem.badPack =>
-    english ? 'Invalid theme.json (${error.detail ?? 'schema'}).' : '主题配置格式有误（${error.detail ?? 'schema'}）。',
-  ThemeImportProblem.missingAsset =>
-    english ? 'Missing referenced asset: ${error.detail ?? ''}.' : '缺少主题引用的素材文件：${error.detail ?? ''}。',
-  ThemeImportProblem.badAsset =>
-    english ? 'Invalid image or font asset: ${error.detail ?? ''}.' : '主题图片或字体素材无效：${error.detail ?? ''}。',
-  ThemeImportProblem.tooLarge => english ? 'Theme pack or asset exceeds size limits.' : '主题包或素材体积超出上限。',
-  ThemeImportProblem.storage => english ? 'Could not write theme pack to local storage.' : '无法写入本地存储。',
+String _packText(String zh, String en, String ja) => switch (AppLocale.current.languageCode) {
+  'zh' => zh,
+  'ja' => ja,
+  _ => en,
 };
+
+String themeImportProblemText(ThemeImportException error, {bool? english}) {
+  final lang = english == null ? AppLocale.current.languageCode : (english ? 'en' : 'zh');
+  return switch (error.problem) {
+    ThemeImportProblem.notAZip => switch (lang) {
+      'zh' => '所选文件不是有效的 ZIP 压缩包。',
+      'ja' => '選択したファイルは有効な ZIP アーカイブではありません。',
+      _ => 'Selected file is not a valid ZIP archive.',
+    },
+    ThemeImportProblem.noPack => switch (lang) {
+      'zh' => '压缩包中未找到 theme.json 清单。',
+      'ja' => 'アーカイブ内に theme.json が見つかりません。',
+      _ => 'No theme.json found in the archive.',
+    },
+    ThemeImportProblem.badPack => switch (lang) {
+      'zh' => '主题配置格式有误（${error.detail ?? 'schema'}）。',
+      'ja' => 'theme.json の形式が無効です（${error.detail ?? 'schema'}）。',
+      _ => 'Invalid theme.json (${error.detail ?? 'schema'}).',
+    },
+    ThemeImportProblem.missingAsset => switch (lang) {
+      'zh' => '缺少主题引用的素材文件：${error.detail ?? ''}。',
+      'ja' => '参照されている素材ファイルがありません：${error.detail ?? ''}。',
+      _ => 'Missing referenced asset: ${error.detail ?? ''}.',
+    },
+    ThemeImportProblem.badAsset => switch (lang) {
+      'zh' => '主题图片或字体素材无效：${error.detail ?? ''}。',
+      'ja' => '画像またはフォント素材が無効です：${error.detail ?? ''}。',
+      _ => 'Invalid image or font asset: ${error.detail ?? ''}.',
+    },
+    ThemeImportProblem.tooLarge => switch (lang) {
+      'zh' => '主题包或素材体积超出上限。',
+      'ja' => 'テーマパックまたは素材のサイズが上限を超えています。',
+      _ => 'Theme pack or asset exceeds size limits.',
+    },
+    ThemeImportProblem.storage => switch (lang) {
+      'zh' => '无法写入本地存储。',
+      'ja' => 'ローカルストレージに書き込めませんでした。',
+      _ => 'Could not write theme pack to local storage.',
+    },
+  };
+}
 
 class ThemePacksSection extends ConsumerStatefulWidget {
   const ThemePacksSection({super.key});
@@ -71,7 +105,6 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
 
   Future<void> _importZip() async {
     if (_busy) return;
-    final english = AppLocale.isEnglish;
     File? zip;
     setState(() => _busy = true);
     try {
@@ -87,16 +120,19 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
       showBriefNotice(
         context,
         replaced
-            ? (english ? 'Theme pack updated and applied.' : '主题包已更新并启用。')
-            : (english ? 'Theme pack imported and applied.' : '主题包已导入并启用。'),
+            ? _packText('主题包已更新并启用。', 'Theme pack updated and applied.', 'テーマパックを更新して適用しました。')
+            : _packText('主题包已导入并启用。', 'Theme pack imported and applied.', 'テーマパックをインポートして適用しました。'),
       );
     } on ThemeImportException catch (error) {
       if (mounted) {
-        showBriefNotice(context, themeImportProblemText(error, english: english));
+        showBriefNotice(context, themeImportProblemText(error));
       }
     } on Object {
       if (mounted) {
-        showBriefNotice(context, english ? 'Failed to import theme pack.' : '导入主题包失败。');
+        showBriefNotice(
+          context,
+          _packText('导入主题包失败。', 'Failed to import theme pack.', 'テーマパックのインポートに失敗しました。'),
+        );
       }
     } finally {
       if (zip != null) {
@@ -108,7 +144,6 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
 
   Future<void> _exportZip(ThemePack pack) async {
     if (_busy) return;
-    final english = AppLocale.isEnglish;
     setState(() => _busy = true);
     Directory? tempDir;
     try {
@@ -121,14 +156,20 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
           .read(filesChannelProvider)
           .saveToDownloads(dest.path, name: fileName, mime: 'application/zip');
       if (!mounted) return;
-      showBriefNotice(context, english ? 'Exported $fileName ($where)' : '已导出 $fileName（$where）');
+      showBriefNotice(
+        context,
+        _packText('已导出 $fileName（$where）', 'Exported $fileName ($where)', '$fileName をエクスポートしました（$where）'),
+      );
     } on ThemeImportException catch (error) {
       if (mounted) {
-        showBriefNotice(context, themeImportProblemText(error, english: english));
+        showBriefNotice(context, themeImportProblemText(error));
       }
     } on Object {
       if (mounted) {
-        showBriefNotice(context, english ? 'Failed to export theme pack.' : '导出主题包失败。');
+        showBriefNotice(
+          context,
+          _packText('导出主题包失败。', 'Failed to export theme pack.', 'テーマパックのエクスポートに失敗しました。'),
+        );
       }
     } finally {
       if (tempDir != null) {
@@ -139,7 +180,6 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
   }
 
   Future<void> _removePack(ThemePack pack) async {
-    final english = AppLocale.isEnglish;
     final activeId = ref.read(appearanceProvider).themePackId;
     await ref.read(themeLibraryProvider).remove(pack.id);
     ref.invalidate(userThemesProvider);
@@ -149,7 +189,8 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
       await ref.read(appearanceProvider.notifier).selectThemePack(null);
     }
     if (!mounted) return;
-    showBriefNotice(context, english ? 'Removed "${pack.displayName('en')}".' : '已移除「${pack.displayName('zh')}」。');
+    final name = pack.displayName(AppLocale.current.languageCode);
+    showBriefNotice(context, _packText('已移除「$name」。', 'Removed "$name".', '「$name」を削除しました。'));
   }
 
   Future<void> _openStudio([ThemePack? initial, bool editing = false]) async {
@@ -166,16 +207,13 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
     ref.invalidate(themeLoadedFontsProvider(saved.id));
     await _selectPack(saved.id);
     if (!mounted) return;
-    showBriefNotice(
-      context,
-      AppLocale.isEnglish ? 'Saved and applied "${saved.displayName('en')}".' : '已保存并启用「${saved.displayName('zh')}」。',
-    );
+    final name = saved.displayName(AppLocale.current.languageCode);
+    showBriefNotice(context, _packText('已保存并启用「$name」。', 'Saved and applied "$name".', '「$name」を保存して適用しました。'));
   }
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.isEnglish;
-    final lang = english ? 'en' : 'zh';
+    final lang = AppLocale.current.languageCode;
     final activeId = ref.watch(appearanceProvider.select((s) => s.themePackId));
     final userThemes = ref.watch(userThemesProvider).value ?? const <ThemePack>[];
     final workshopAvailable = ref.watch(workshopAvailableProvider);
@@ -187,8 +225,12 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
         ListPageRow(
           key: const ValueKey('theme-pack-default'),
           icon: AppIcons.theme,
-          title: english ? 'Mist Glass (Default)' : '晨雾玻璃（默认）',
-          subtitle: english ? 'Translucent glass chrome with ambient hue glow' : '半透明磨砂玻璃与柔和环境光晕',
+          title: _packText('晨雾玻璃（默认）', 'Mist Glass (Default)', 'ミストグラス（デフォルト）'),
+          subtitle: _packText(
+            '半透明磨砂玻璃与柔和环境光晕',
+            'Translucent glass chrome with ambient hue glow',
+            '半透明ガラスと柔らかなアンビエント光彩',
+          ),
           trailing: activeId == null
               ? Icon(AppIcons.selected, size: 18, color: Theme.of(context).colorScheme.primary)
               : null,
@@ -223,10 +265,12 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
         ListPageRow(
           key: const ValueKey('theme-pack-studio'),
           icon: AppIcons.color,
-          title: english ? 'Create Custom Theme Pack' : '自定义并创建主题包',
-          subtitle: english
-              ? 'Live preview · any color, surface, local font & artwork'
-              : '实时预览 · 任意色号、材质、本地字体与背景/插画自由组合',
+          title: _packText('自定义并创建主题包', 'Create Custom Theme Pack', 'カスタムテーマパックを作成'),
+          subtitle: _packText(
+            '实时预览 · 任意色号、材质、本地字体与背景/插画自由组合',
+            'Live preview · any color, surface, local font & artwork',
+            'ライブプレビュー・色・質感・ローカルフォント・背景を自由に組み合わせ',
+          ),
           chevron: true,
           onTap: () => unawaited(_openStudio(ref.read(activeThemePackProvider))),
         ),
@@ -234,10 +278,12 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
         ListPageRow(
           key: const ValueKey('theme-pack-import'),
           icon: AppIcons.download,
-          title: english ? 'Import Theme Pack (.zip)' : '导入主题包 (.zip)',
-          subtitle: english
-              ? 'Load a declarative theme.json archive with fonts or artwork'
-              : '导入含 theme.json、自定义字体或插画的主题压缩包',
+          title: _packText('导入主题包 (.zip)', 'Import Theme Pack (.zip)', 'テーマパックをインポート (.zip)'),
+          subtitle: _packText(
+            '导入含 theme.json、自定义字体或插画的主题压缩包',
+            'Load a declarative theme.json archive with fonts or artwork',
+            'theme.json・フォント・画像を含むアーカイブを読み込む',
+          ),
           onTap: _busy ? null : () => unawaited(_importZip()),
         ),
         if (workshopAvailable) ...[
@@ -245,8 +291,12 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
           ListPageRow(
             key: const ValueKey('theme-pack-workshop'),
             icon: AppIcons.workshop,
-            title: english ? 'Theme Workshop' : '主题创意工坊',
-            subtitle: english ? 'Discover community themes or publish your own' : '浏览安装社区创作者的主题，或将你的作品投稿上架',
+            title: _packText('主题创意工坊', 'Theme Workshop', 'テーマワークショップ'),
+            subtitle: _packText(
+              '浏览安装社区创作者的主题，或将你的作品投稿上架',
+              'Discover community themes or publish your own',
+              'コミュニティのテーマを探す・自分の作品を公開する',
+            ),
             chevron: true,
             onTap: () {
               ref.read(workshopCatalogProvider.notifier).setKind(WorkshopKindFilter.theme);
@@ -324,7 +374,11 @@ class _ThemePackRow extends StatelessWidget {
             if (pack.typography.readingFont != 'system') pack.typography.readingFont,
             ...pack.tags,
           ].join(' · ');
-    final english = languageCode == 'en';
+    String rowText(String zh, String en, String ja) => switch (languageCode) {
+      'zh' => zh,
+      'ja' => ja,
+      _ => en,
+    };
 
     return ListPageRow(
       leading: SizedBox(
@@ -395,7 +449,7 @@ class _ThemePackRow extends StatelessWidget {
             ),
           PopupMenuButton<_PackMenuAction>(
             icon: Icon(AppIcons.more, size: 18, color: scheme.onSurfaceVariant),
-            tooltip: english ? 'More actions' : '更多操作',
+            tooltip: rowText('更多操作', 'More actions', 'その他の操作'),
             onSelected: (action) {
               Feel.tick();
               return switch (action) {
@@ -405,12 +459,18 @@ class _ThemePackRow extends StatelessWidget {
               };
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: _PackMenuAction.customize, child: Text(english ? 'Edit / Remix' : '以此为模板编辑')),
-              PopupMenuItem(value: _PackMenuAction.exportZip, child: Text(english ? 'Export ZIP' : '导出主题包 (.zip)')),
+              PopupMenuItem(
+                value: _PackMenuAction.customize,
+                child: Text(rowText('以此为模板编辑', 'Edit / Remix', 'テンプレートとして編集')),
+              ),
+              PopupMenuItem(
+                value: _PackMenuAction.exportZip,
+                child: Text(rowText('导出主题包 (.zip)', 'Export ZIP', 'ZIP をエクスポート')),
+              ),
               if (onDelete != null)
                 PopupMenuItem(
                   value: _PackMenuAction.delete,
-                  child: Text(english ? 'Remove' : '移除主题包', style: TextStyle(color: scheme.error)),
+                  child: Text(rowText('移除主题包', 'Remove', 'テーマパックを削除'), style: TextStyle(color: scheme.error)),
                 ),
             ],
           ),

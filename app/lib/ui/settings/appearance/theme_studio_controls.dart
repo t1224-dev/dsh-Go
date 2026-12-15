@@ -13,7 +13,13 @@ import '../../common/expand_reveal.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 
-String studioText(String zh, String en) => AppLocale.isEnglish ? en : zh;
+/// Theme Studio inline copy. Call sites with only zh/en intentionally fall back
+/// to English for non-Chinese locales (including ja) rather than Chinese.
+String studioText(String zh, String en, [String? ja]) => switch (AppLocale.current.languageCode) {
+  'zh' => zh,
+  'ja' => ja ?? en,
+  _ => en,
+};
 
 /// One titled group: [basics] always show, [more] sits behind a fold at the bottom.
 class StudioGroup extends StatelessWidget {
@@ -71,7 +77,9 @@ class StudioGroup extends StatelessWidget {
                 curve: AppMotion.collapseCurve,
                 child: const Icon(AppIcons.expand, size: 14),
               ),
-              label: Text(open ? studioText('收起', 'Show less') : studioText('更多选项', 'More options')),
+              label: Text(
+                open ? studioText('收起', 'Show less', '折りたたむ') : studioText('更多选项', 'More options', '詳細設定'),
+              ),
             ),
           ),
           ExpandReveal(
@@ -182,12 +190,16 @@ class StudioSlider extends StatelessWidget {
     final scheme = theme.colorScheme;
     final value = this.value;
     String number(double v) => format?.call(v) ?? v.toStringAsFixed(_decimals);
-    final following = follows ?? studioText('默认', 'Default');
+    final following = follows ?? studioText('默认', 'Default', 'デフォルト');
     final shown = value != null
         ? number(value)
         : (effective == null
               ? following
-              : studioText('$following · 当前 ${number(effective!)}', '$following · now ${number(effective!)}'));
+              : studioText(
+                  '$following · 当前 ${number(effective!)}',
+                  '$following · now ${number(effective!)}',
+                  '$following · 現在 ${number(effective!)}',
+                ));
     // Faint but solid: a see-through thumb would show the track through it.
     final resting = Color.alphaBlend(scheme.onSurfaceVariant.withValues(alpha: 0.32), scheme.surface);
     return Column(
@@ -209,7 +221,7 @@ class StudioSlider extends StatelessWidget {
                     minimumSize: const Size(0, 28),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: Text(fallback == null && follows != null ? follows! : studioText('恢复默认', 'Reset')),
+                  child: Text(fallback == null && follows != null ? follows! : studioText('恢复默认', 'Reset', 'リセット')),
                 ),
             ],
           ),
@@ -464,12 +476,12 @@ class StudioHexField extends StatelessWidget {
     hint: hint,
     dense: dense,
     mono: true,
-    invalidText: studioText('写成 #RRGGBB', 'Use #RRGGBB'),
+    invalidText: studioText('写成 #RRGGBB', 'Use #RRGGBB', '#RRGGBB 形式で入力'),
     prefix: onPick == null
         ? null
         : Semantics(
             button: true,
-            label: studioText('选颜色', 'Pick a color'),
+            label: studioText('选颜色', 'Pick a color', '色を選択'),
             child: InkResponse(
               radius: 20,
               onTap: onPick,
@@ -525,7 +537,7 @@ class StudioLocalizedText extends StatelessWidget {
             child: StudioField.text(
               value: value?.zh ?? '',
               onChanged: (text) => _write(zh: text, en: value?.en),
-              label: studioText('中文', 'Chinese'),
+              label: studioText('中文', 'Chinese', '中国語'),
               maxLength: maxLength,
             ),
           ),
@@ -534,7 +546,7 @@ class StudioLocalizedText extends StatelessWidget {
             child: StudioField.text(
               value: value?.en ?? '',
               onChanged: (text) => _write(zh: value?.zh, en: text),
-              label: studioText('英文', 'English'),
+              label: studioText('英文', 'English', '英語'),
               maxLength: maxLength,
             ),
           ),
@@ -584,7 +596,7 @@ class StudioAssetRow extends StatelessWidget {
               label: Text(fileName == null ? pickLabel : '$title · $fileName'),
               onPressed: onPick,
             ),
-            if (fileName != null) TextButton(onPressed: onClear, child: Text(studioText('清除', 'Clear'))),
+            if (fileName != null) TextButton(onPressed: onClear, child: Text(studioText('清除', 'Clear', 'クリア'))),
           ],
         ),
         if (missing) StudioMissingNote(fileName!),
@@ -604,7 +616,11 @@ class StudioMissingNote extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Text(
-        studioText('还缺文件 $fileName，重新选一个才能保存。', 'The file $fileName is missing. Pick one again before saving.'),
+        studioText(
+          '还缺文件 $fileName，重新选一个才能保存。',
+          'The file $fileName is missing. Pick one again before saving.',
+          'ファイル $fileName が見つかりません。保存する前に選び直してください。',
+        ),
         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
       ),
     );

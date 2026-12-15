@@ -53,6 +53,7 @@ class ConsoleEncodingTest(unittest.TestCase):
             parts.mkdir(parents=True)
             (parts / 'probe_zh.arb').write_text(json.dumps({'onlyZh': '仅中文'}), encoding='utf-8')
             (parts / 'probe_en.arb').write_text('{}', encoding='utf-8')
+            (parts / 'probe_ja.arb').write_text('{}', encoding='utf-8')
             for encoding in LEGACY:
                 with self.subTest(encoding=encoding):
                     code, out, err = cli(app / 'tool/l10n_merge.py', '--check', encoding=encoding)

@@ -79,6 +79,14 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(AppLanguageController.prefsKey), 'en');
 
+    await tester.tap(find.text('日本語'));
+    await tester.pumpAndSettle();
+    expect(find.text('ctx キャンセル'), findsOneWidget);
+    expect(find.text('plain キャンセル'), findsOneWidget);
+    expect(AppLocale.current, AppLocale.ja);
+    expect(Localizations.localeOf(tester.element(find.byType(_Page))), AppLocale.ja);
+    expect(prefs.getString(AppLanguageController.prefsKey), 'ja');
+
     await tester.tap(find.text('简体中文'));
     await tester.pumpAndSettle();
     expect(find.text('plain 取消'), findsOneWidget);
@@ -86,10 +94,10 @@ void main() {
   });
 
   testWidgets('a stored choice is there from the first frame', (tester) async {
-    SharedPreferences.setMockInitialValues({AppLanguageController.prefsKey: 'en'});
+    SharedPreferences.setMockInitialValues({AppLanguageController.prefsKey: 'ja'});
     await AppLanguageController.load();
-    expect(AppLanguageController.initial, AppLanguage.en);
+    expect(AppLanguageController.initial, AppLanguage.ja);
     await pump(tester);
-    expect(find.text('ctx Cancel'), findsOneWidget);
+    expect(find.text('ctx キャンセル'), findsOneWidget);
   });
 }

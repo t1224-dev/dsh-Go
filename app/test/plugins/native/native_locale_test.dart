@@ -141,6 +141,14 @@ void main() {
     expect(container.read(nativeStreamProvider), isNotNull);
     expect(bridge.streams.last, 'en');
 
+    await container.read(appLanguageProvider.notifier).set(AppLanguage.ja);
+    expect(container.read(nativeLocaleProvider), 'ja');
+    expect(container.read(nativeCapsProvider).locale, 'ja');
+    await container.read(nativeRawContributionsProvider.future);
+    await _settle();
+    expect(bridge.asked.last, 'ja');
+    expect(bridge.streams.last, 'ja');
+
     await container.read(appLanguageProvider.notifier).set(AppLanguage.zh);
     await container.read(nativeRawContributionsProvider.future);
     await _settle();

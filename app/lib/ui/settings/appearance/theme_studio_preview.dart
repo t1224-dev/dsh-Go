@@ -7,7 +7,6 @@ import 'package:dsh_client/dsh_client.dart' show AssistantChatItem;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../l10n/l10n.dart';
 import '../../../pets/pet_signals.dart' show petTakesWhaleProvider;
 import '../../chat/composer.dart';
 import '../../chat/empty_state.dart';
@@ -16,6 +15,7 @@ import '../../chat/widgets/attachments.dart' show AttachButton;
 import '../../chat/widgets/user_bubble.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
+import 'theme_studio_controls.dart' show studioText;
 
 enum StudioPreviewPage { chat, newChat }
 
@@ -47,6 +47,20 @@ Theme load(String id) {
 }
 ```''';
 
+const _replyJa = '''## 調整できました
+
+`インラインコード` と[リンク](https://example.com)を含む返信です。
+
+- 角丸と余白
+- カラーと質感
+
+```dart
+// テーマを適用
+Theme load(String id) {
+  return Theme('\$id.json', size: 16);
+}
+```''';
+
 /// One page of the app under [theme], scaled to fit: a stretch of conversation, or the new-chat page.
 class ThemeStudioPreview extends StatefulWidget {
   const ThemeStudioPreview({super.key, required this.theme, required this.page, this.height = fullHeight});
@@ -69,7 +83,9 @@ class ThemeStudioPreview extends StatefulWidget {
 
 class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
   final _idle = TextEditingController();
-  late final _draft = TextEditingController(text: AppLocale.isEnglish ? 'Tidy up this folder' : '帮我整理一下这个文件夹');
+  late final _draft = TextEditingController(
+    text: studioText('帮我整理一下这个文件夹', 'Tidy up this folder', 'このフォルダを整理して'),
+  );
 
   /// Built once per theme and page: the studio around it rebuilds on every slider tick.
   Widget? _built;
@@ -112,7 +128,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(title: chat ? studioPreviewTitle : (AppLocale.isEnglish ? 'New chat' : '新对话')),
+                _Header(title: chat ? studioPreviewTitle : studioText('新对话', 'New chat', '新規チャット')),
                 Expanded(
                   // Large type or wide gaps: the middle shrinks rather than run under the composer.
                   child: FittedBox(
@@ -161,7 +177,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
           aspectRatio: ThemeStudioPreview.canvas.aspectRatio,
           child: Semantics(
             image: true,
-            label: AppLocale.isEnglish ? 'Theme preview' : '主题预览',
+            label: studioText('主题预览', 'Theme preview', 'テーマプレビュー'),
             child: DecoratedBox(
               position: DecorationPosition.foreground,
               decoration: BoxDecoration(
@@ -191,7 +207,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
   }
 }
 
-String get studioPreviewTitle => AppLocale.isEnglish ? 'Live preview' : '实时预览';
+String get studioPreviewTitle => studioText('实时预览', 'Live preview', 'ライブプレビュー');
 
 /// The end of one turn and the start of the next, with the pack's mark between them.
 class _Conversation extends StatelessWidget {
@@ -199,7 +215,6 @@ class _Conversation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.isEnglish;
     final style = DshThemeStyle.of(context);
     final shapes = style.shapes;
     final gutter = shapes.gutter;
@@ -210,7 +225,7 @@ class _Conversation extends StatelessWidget {
         Padding(
           padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
           child: AssistantMessage(
-            item: AssistantChatItem(id: 'a1', text: english ? _replyEn : _replyZh, reasoning: ''),
+            item: AssistantChatItem(id: 'a1', text: studioText(_replyZh, _replyEn, _replyJa), reasoning: ''),
           ),
         ),
         CustomPaint(
@@ -222,7 +237,7 @@ class _Conversation extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(gutter, shapes.turnGap, gutter, 8),
-            child: UserBubble(text: english ? 'Now try it in dark mode' : '再换成深色看看'),
+            child: UserBubble(text: studioText('再换成深色看看', 'Now try it in dark mode', 'ダークモードでも確認')),
           ),
         ),
       ],

@@ -117,7 +117,11 @@ class _TavernCharacterEditPageState extends ConsumerState<TavernCharacterEditPag
     setState(() => _original = data);
   }
 
-  String get _tagJoin => Localizations.localeOf(context).languageCode == 'zh' ? '，' : ', ';
+  String get _tagJoin => switch (Localizations.localeOf(context).languageCode) {
+    'zh' => '，',
+    'ja' => '、',
+    _ => ', ',
+  };
 
   void _edited() {
     _edits.value++;

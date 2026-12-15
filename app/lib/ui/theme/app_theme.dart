@@ -28,7 +28,8 @@ import 'typography.dart';
 /// 或性能探测判定为低端机时)。
 ///
 /// [glyphLocale] pins the locale CJK glyphs are picked by (the English UI
-/// passes zh_CN so Chinese content keeps Chinese shapes).
+/// passes zh_CN so Chinese content keeps Chinese shapes; the Japanese UI
+/// passes ja so Japanese text gets Japanese glyph shapes).
 ///
 /// [instantPages] 让二级页的推入 / 退出不花时间(动画开关关掉时)。
 ///

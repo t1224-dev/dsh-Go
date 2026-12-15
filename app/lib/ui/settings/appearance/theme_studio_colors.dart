@@ -322,7 +322,8 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.isEnglish;
+    // Color token catalog carries zh/en names; non-Chinese locales (including ja) use English token names.
+    final english = !AppLocale.isChinese;
     final theme = Theme.of(context);
     final known = {
       for (final (_, _, tokens) in _colorGroups)
@@ -341,14 +342,16 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
             final overrides = _dark ? widget.controller.pack.palette.dark : widget.controller.pack.palette.light;
             final hasAny = ThemeColorOverrides.tokenKeys.any((k) => overrides[k] != null);
             return SheetHeader(
-              english ? 'All Colors' : '全部颜色',
+              studioText('全部颜色', 'All Colors', 'すべての色'),
               actions: [
                 SheetIconButton(
                   key: const ValueKey('theme-colors-clear-mode'),
                   icon: AppIcons.clearAll,
-                  tooltip: english
-                      ? 'Reset all ${_dark ? 'dark' : 'light'} overrides'
-                      : '清空当前${_dark ? '深色' : '浅色'}自定义',
+                  tooltip: studioText(
+                    '清空当前${_dark ? '深色' : '浅色'}自定义',
+                    'Reset all ${_dark ? 'dark' : 'light'} overrides',
+                    '${_dark ? 'ダーク' : 'ライト'}のカスタム色をすべてリセット',
+                  ),
                   onPressed: hasAny ? () => widget.controller.clearColorOverrides(dark: _dark) : null,
                 ),
               ],
@@ -358,7 +361,10 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: SegmentedPill<bool>(
-            segments: [PillSegment(false, english ? 'Light' : '浅色'), PillSegment(true, english ? 'Dark' : '深色')],
+            segments: [
+              PillSegment(false, studioText('浅色', 'Light', 'ライト')),
+              PillSegment(true, studioText('深色', 'Dark', 'ダーク')),
+            ],
             selected: _dark,
             onChanged: (dark) => setState(() => _dark = dark),
           ),
@@ -366,9 +372,11 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
           child: Text(
-            english
-                ? 'Colours left empty follow the accent and material. The grey value is what is used now.'
-                : '没填的颜色会跟着主色和材质走，灰色的色号就是现在用的。',
+            studioText(
+              '没填的颜色会跟着主色和材质走，灰色的色号就是现在用的。',
+              'Colours left empty follow the accent and material. The grey value is what is used now.',
+              '未設定の色はアクセントと質感に従います。グレーの値が現在適用中の色です。',
+            ),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ),
@@ -444,7 +452,7 @@ class _ColorRow extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: AppLocale.isEnglish ? 'Pick $name' : '选择$name',
+            label: studioText('选择$name', 'Pick $name', '$name を選択'),
             child: InkResponse(
               key: ValueKey('theme-color-swatch-$id'),
               radius: 22,
@@ -499,7 +507,7 @@ class _ColorRow extends StatelessWidget {
                 ? null
                 : IconButton(
                     key: ValueKey('theme-color-clear-$id'),
-                    tooltip: AppLocale.isEnglish ? 'Follow the default' : '恢复默认',
+                    tooltip: studioText('恢复默认', 'Follow the default', 'デフォルトに戻す'),
                     icon: Icon(AppIcons.clear, size: 18, color: scheme.onSurfaceVariant),
                     onPressed: () => onChanged(null),
                   ),
@@ -535,7 +543,6 @@ class _ColorPickerState extends State<_ColorPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.isEnglish;
     final theme = Theme.of(context);
     final color = _color.toColor(alpha: _alpha);
     final ink = ThemeData.estimateBrightnessForColor(color) == Brightness.dark && _alpha > 0.5
@@ -544,7 +551,7 @@ class _ColorPickerState extends State<_ColorPicker> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SheetHeader(english ? 'Pick a Color' : '选颜色'),
+        SheetHeader(studioText('选颜色', 'Pick a Color', '色を選択')),
         Flexible(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -575,7 +582,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                 ),
                 const SizedBox(height: 6),
                 StudioSlider(
-                  label: english ? 'Lightness' : '明暗',
+                  label: studioText('明暗', 'Lightness', '明度'),
                   value: _color.l.clamp(0.0, 1.0).toDouble(),
                   min: 0,
                   max: 1,
@@ -585,7 +592,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                   onChanged: (v) => setState(() => _color = _color.copyWith(l: v)),
                 ),
                 StudioSlider(
-                  label: english ? 'Vividness' : '鲜艳程度',
+                  label: studioText('鲜艳程度', 'Vividness', '彩度'),
                   value: _color.c.clamp(0.0, 0.32).toDouble(),
                   min: 0,
                   max: 0.32,
@@ -596,7 +603,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                 ),
                 if (widget.opacity)
                   StudioSlider(
-                    label: english ? 'Opacity' : '不透明度',
+                    label: studioText('不透明度', 'Opacity', '不透明度'),
                     value: _alpha,
                     min: 0,
                     max: 1,
@@ -608,7 +615,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(color.toARGB32()),
-                  child: Text(english ? 'Use This Color' : '用这个颜色'),
+                  child: Text(studioText('用这个颜色', 'Use This Color', 'この色を使う')),
                 ),
               ],
             ),

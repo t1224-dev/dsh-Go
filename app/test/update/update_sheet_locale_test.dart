@@ -57,6 +57,8 @@ void main() {
       final split = _release(byLocale: {'zh': '- 内测', 'en': '- Beta'});
       expect(releaseNotesFor(split, 'zh'), '- 内测');
       expect(releaseNotesFor(split, 'en'), '- Beta');
+      expect(releaseNotesFor(split, 'ja'), '- Beta');
+      expect(releaseNotesFor(_release(byLocale: {'zh': '- 内测', 'en': '- Beta', 'ja': '- ベータ'}), 'ja'), '- ベータ');
       expect(releaseNotesFor(_release(byLocale: {'zh': '- 内测'}), 'en'), '- 内测');
     });
 

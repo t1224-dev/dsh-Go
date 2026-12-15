@@ -46,7 +46,8 @@ class MediaServiceDetailPage extends ConsumerWidget {
     final service = settings == null
         ? null
         : mediaServiceById(mediaServicesOf(settings.valueOf(FieldRef(ns, const ['services']))), serviceId);
-    final title = service == null ? serviceId : mediaServiceTitle(service, presets, english: AppLocale.isEnglish);
+    // Media presets only carry zh/en titles; non-Chinese locales (including ja) fall back to English.
+    final title = service == null ? serviceId : mediaServiceTitle(service, presets, english: !AppLocale.isChinese);
     return EngineFormScaffold(
       title: title,
       namespaces: [ns],
@@ -79,7 +80,8 @@ class _MediaServiceDetailBody extends ConsumerWidget {
     }
     final presets = mediaPresetsOf(view);
     final preset = mediaPresetForService(presets, service);
-    final english = AppLocale.isEnglish;
+    // Media presets only carry zh/en titles; non-Chinese locales (including ja) fall back to English.
+    final english = !AppLocale.isChinese;
     final title = mediaServiceTitle(service, presets, english: english);
     final catalog = ref.watch(mediaCatalogProvider);
     final catalogNote = mediaCatalogNote(catalog, l10n);

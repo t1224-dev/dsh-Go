@@ -1,0 +1,80 @@
+{
+  "string": [
+    {
+      "name": "phone_reminder_close",
+      "value": "閉じる"
+    },
+    {
+      "name": "mic_reason",
+      "value": "自分で開始した音声入力と録音に使用します。"
+    },
+    {
+      "name": "module_desc",
+      "value": "モジュール説明"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "DSH Go"
+    },
+    {
+      "name": "shortcut_new_chat",
+      "value": "新しいチャット"
+    },
+    {
+      "name": "shortcut_voice_input",
+      "value": "音声入力"
+    },
+    {
+      "name": "dsh_pasteboard_reason",
+      "value": "貼り付けを選択したときにクリップボードを読み取るために使用します。"
+    },
+    {
+      "name": "dsh_paste_prompt",
+      "value": "システムの「貼り付け」ボタンをタップして、クリップボードの読み取りを許可してください。"
+    },
+    {
+      "name": "dsh_paste_cancel",
+      "value": "キャンセル"
+    },
+    {
+      "name": "dsh_voice_stop",
+      "value": "プラグインが聴取中。タップして停止"
+    },
+    {
+      "name": "dsh_paste_denied",
+      "value": "貼り付けが許可されませんでした。もう一度「貼り付け」ボタンをタップしてください。"
+    },
+    {
+      "name": "dsh_paste_empty",
+      "value": "クリップボードに貼り付け可能なテキストがありません。"
+    },
+    {
+      "name": "dsh_paste_failed",
+      "value": "クリップボードを読み取れませんでした。もう一度お試しいただくか、手動で入力してください。"
+    },
+    {
+      "name": "companion_widget_label",
+      "value": "コンパニオンルーム"
+    },
+    {
+      "name": "companion_widget_description",
+      "value": "ホーム画面で待っています。タップして会いに行こう"
+    },
+    {
+      "name": "companion_widget_name",
+      "value": "クジラ娘"
+    },
+    {
+      "name": "companion_widget_waiting",
+      "value": "お部屋で待っています"
+    },
+    {
+      "name": "companion_widget_asleep",
+      "value": "すやすや睡眠中"
+    }
+  ]
+}
